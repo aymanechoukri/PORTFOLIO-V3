@@ -26,7 +26,6 @@ export const projects: Project[] = [
   {
     id: 1,
     demo: "https://internship-platform-frontend-five.vercel.app/",
-    screen: "/internship.webp",
     image: "/stages.webp",
     color: "#5c0b12",
     alt: "Internship Platform",

@@ -1,0 +1,234 @@
+﻿.guideAnchor,
+.instruments {
+  position: fixed;
+  pointer-events: none;
+  z-index: 21;
+  opacity: 0;
+  transition: opacity 0.65s;
+}
+.live .guideAnchor,
+.live .instruments {
+  opacity: 1;
+}
+.instruments {
+  inset: 0 auto 0 0;
+  width: calc(var(--pad) + 122px);
+}
+.guideAnchor {
+  width: min(5.4vw, 88px);
+  aspect-ratio: 1;
+  top: 104px;
+  left: 3.2vw;
+  transform: translateX(-50%);
+}
+.guideMessage {
+  position: absolute;
+  top: -29px;
+  left: 50%;
+  width: max-content;
+  max-width: 90vw;
+  font:
+    500 13px/1.35 Satoshi,
+    sans-serif;
+  color: white;
+}
+.guideMessage > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  border: 1px solid #e555554d;
+  border-left: 2px solid #ff4747;
+  background: linear-gradient(110deg, #3b0e14ed, #0c0a10dc);
+  border-radius: 2px 9px 2px 2px;
+  backdrop-filter: blur(12px);
+  animation: transmission 3.8s both;
+}
+
+.guideMessage strong {
+  font:
+    11px Mono,
+    monospace;
+  letter-spacing: 0.16em;
+  color: #ff8585;
+  white-space: nowrap;
+}
+.guideMessage span {
+  display: block;
+  animation: typeOn 0.7s 0.1s both;
+}
+@keyframes transmission {
+  0%,
+  100% {
+    opacity: 0;
+    translate: -7px 0;
+  }
+  10%,
+  88% {
+    opacity: 1;
+    translate: 0;
+  }
+}
+@keyframes typeOn {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.emitter {
+  --reach: 1;
+  display: flex;
+  align-items: center;
+  gap: 2.1rem;
+  margin-bottom: 1.1rem;
+  position: relative;
+}
+.emitter .eyebrow {
+  margin: 0;
+}
+.emitter .eyebrow:first-child {
+  color: #f4e9e9;
+  margin-bottom: 0.6rem;
+}
+.orb {
+  position: relative;
+  width: clamp(62px, 5.6vw, 91px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex: none;
+  background: radial-gradient(circle, #ff111440, transparent 71%);
+}
+.orb:after,
+.orb:before {
+  position: absolute;
+  content: "";
+  left: 88%;
+  top: 50%;
+  height: 1px;
+  width: 2.3rem;
+  background: linear-gradient(90deg, #ff2828, #ff8282);
+  transform: scaleX(var(--reach));
+  transform-origin: left;
+}
+.orb:before {
+  left: 50%;
+  top: 89%;
+  width: 1.4rem;
+  transform: rotate(90deg) scaleX(var(--reach));
+}
+.simple .orb {
+  display: none;
+}
+html:not(:has(.guideAnchor)) .orb {
+  visibility: hidden;
+}
+@media (min-width: 801px) {
+  header:not(.raised) ~ .guideAnchor {
+    top: clamp(110px, 15svh, 158px);
+  }
+  #skills {
+    padding-top: max(112px, 9vw);
+  }
+  #contact {
+    padding-top: max(116px, 7.3rem);
+  }
+  #projects .entry {
+    padding-top: max(110px, 6.3rem);
+  }
+}
+.guideAnchor {
+  transition:
+    opacity 0.65s,
+    top 0.4s;
+}
+
+.simple .emitter {
+  margin-block: 1.25rem;
+}
+.projectCopy:focus-within :is(.actions, .archiveLink) {
+  opacity: 1 !important;
+}
+@media (max-width: 800px) {
+  .guideAnchor {
+    left: calc(var(--pad) + 78px);
+    top: 12px;
+    width: 40px;
+  }
+  .guideMessage {
+    top: 52px;
+    left: -60px;
+    max-width: calc(100vw - 36px);
+    font-size: 12px;
+  }
+
+  .orb {
+    width: 54px;
+  }
+  .emitter {
+    margin-bottom: 1.55rem;
+  }
+  .simple .screenLink {
+    top: 4.5rem;
+    z-index: 4;
+  }
+}
+@media (max-width: 355px) {
+  .guideMessage {
+    left: -50px;
+    top: 48px;
+  }
+
+  .guideAnchor {
+    width: 31px;
+    top: 16px;
+    left: calc(var(--pad) + 66px);
+  }
+}
+/* R3F sets pointer-events on its inner wrapper. HTML owns hit testing. */
+.instruments * {
+  pointer-events: none !important;
+}
+
+@media (max-width: 800px) and (max-height: 740px) {
+  .guideMessage [data-portrait] {
+    position: relative;
+    top: calc(39svh - 64px);
+  }
+}
+
+@media (max-width: 800px) {
+  html:not(.simple) .screenLink {
+    justify-items: end;
+  }
+  html:not(.simple) #projects .entry {
+    background: linear-gradient(
+      transparent 29svh,
+      #05050655 40svh,
+      #050506ed 46svh,
+      #050507 85%,
+      transparent
+    );
+  }
+  html:not(.simple) :is(#skills, #about) {
+    background: linear-gradient(
+      transparent 26svh,
+      #05050642 41svh,
+      #050506ee 48svh,
+      #050506ee 92%,
+      transparent
+    );
+  }
+}
+@media (min-width: 801px) {
+  html:not(.simple) #projects .entry {
+    background: linear-gradient(
+      90deg,
+      #040405eb 5%,
+      #050508d9 33%,
+      #05050834 47%,
+      transparent 58%
+    );
+  }
+}

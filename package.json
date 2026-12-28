@@ -14,6 +14,7 @@
     "prebuild": "node scripts/fonts.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.1",
     "@fontsource/jetbrains-mono": "^6.0.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",

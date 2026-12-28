@@ -55,12 +55,27 @@ export function pose(
   x: number,
   y: number,
   time = 0,
+  stacked = aspect < 0.88,
+  viewportHeight = 900,
 ) {
   const t = step / (waypoints.length - 1),
     pos = path.getPoint(t),
     aim = look.getPoint(t);
   const opening = 1 - T.MathUtils.smoothstep(step, 0, 3.6);
-  const narrow = 1 - T.MathUtils.smoothstep(aspect, 0.66, 1.26);
+  // Match the HTML layout at each monitor, including portrait tablets.
+  // Blend the lens only, leaving the flight path and door crossings untouched.
+  const monitor =
+    1 -
+    T.MathUtils.smoothstep(
+      Math.min(Math.abs(step - 7), Math.abs(step - 9), Math.abs(step - 11)),
+      0,
+      0.95,
+    );
+  const narrow = T.MathUtils.lerp(
+    1 - T.MathUtils.smoothstep(aspect, 0.66, 1.26),
+    stacked ? 1 : 0,
+    monitor,
+  );
   const intro = Math.pow(1 - age, 3);
   const dock = 1 - T.MathUtils.smoothstep(step, 2.8, 5);
   pos.x += opening * (x * 2.5 - 8 * intro);
@@ -87,6 +102,10 @@ export function pose(
     T.MathUtils.lerp(62, 44, dock) +
     opening * 4.8 * (1 - narrow) +
     narrow * (25 + room * 4);
+  // Maintain enough horizontal field of view for the complete screen.
+  const minAspect = stacked ? 0.41 : 1.63;
+  const widening = Math.max(1, minAspect / aspect);
+  camera.zoom = 1 / T.MathUtils.lerp(1, widening, monitor);
   camera.aspect = aspect;
   camera.lookAt(aim);
   camera.rotateZ(
@@ -96,8 +115,11 @@ export function pose(
   camera.updateProjectionMatrix();
   camera.projectionMatrix.elements[8] =
     opening * (-0.35 * (1 - narrow) + 0.046 * narrow);
+  // Leave the mobile header and transmission clear above the bridge crew.
+  const bridgeShift =
+    0.6 - Math.min(0.18, Math.max(0, 192 / viewportHeight - 0.23));
   camera.projectionMatrix.elements[9] =
-    -narrow * (0.5 * opening + (step > 23 ? 0.6 : 0.508) * room);
+    -narrow * (0.5 * opening + (step > 23 ? bridgeShift : 0.508) * room);
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   return { pos, opening };
 }

@@ -1,3 +1,4 @@
+import { Title } from "./Title";
 import { useState, useRef } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 import { projects } from "./data";
@@ -16,7 +17,7 @@ function Archive() {
   );
   return (
     <div className="archive" id="archive" data-stop="12">
-      <h3>All Projects</h3>
+      <Title as="h3" lines={["All projects"]} />
       <div className="filters">
         <label>
           <Search />
@@ -74,9 +75,13 @@ export function Projects() {
       <div className="showcase">
         <div>
           {projects.map((p, i) => (
-            <article key={p.id} className="entry" data-stop={7 + i * 2}>
+            <article
+              key={p.id}
+              className="entry"
+              data-project={p.id}
+              data-stop={7 + i * 2}
+            >
               <div className="projectCopy">
-                <div className="eyebrow">02 / COMMAND CENTER</div>
                 {!i && <h2 className="sr-only">Selected work</h2>}
                 <img
                   className="mobileScreen"
@@ -84,12 +89,30 @@ export function Projects() {
                   alt={p.alt + " interface"}
                   loading="lazy"
                   width="1440"
-                  height="900"
+                  height={p.screen ? 900 : 810}
                 />
-                <div className="eyebrow">
-                  0{i + 1} <span>/</span> {p.category}
+                <div className="emitter">
+                  <button
+                    type="button"
+                    className="orb"
+                    aria-label={`Pulse ${p.title} hologram`}
+                  />
+                  <div>
+                    <div className="eyebrow">02 / Command center</div>
+                    <div className="eyebrow">
+                      0{i + 1} <span>/</span> {p.category}
+                    </div>
+                  </div>
                 </div>
-                <h3>{p.title}</h3>
+                <Title
+                  as="h3"
+                  label={p.title}
+                  lines={
+                    p.title === "DevScope"
+                      ? ["Dev", "Scope"]
+                      : p.title.split(" ")
+                  }
+                />
                 <p>{p.description}</p>
                 <ul>
                   {p.technologies.map((t) => (

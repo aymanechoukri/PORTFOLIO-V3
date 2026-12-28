@@ -1,16 +1,22 @@
+import { person } from "./data";
+import { Title } from "./Title";
 import { Visitors } from "./Visitors";
 import { createRoot } from "react-dom/client";
-import { useLayoutEffect, useState, useRef } from "react";
+import { useLayoutEffect, useState, useRef, lazy, Suspense } from "react";
 import { ArrowDown, ArrowUpRight, ArrowUp, MapPin } from "lucide-react";
 import { CV, Social } from "./Links";
-import { person } from "./data";
+
 import { Projects } from "./Projects";
 import { About, Skills, Contact } from "./Profile";
 import { animate } from "./motion";
 import "./style.css";
 import "./cinema.css";
 import "./voyage.css";
+import "./titles.css";
 
+import "./guide.css";
+const Guide = lazy(() => import("./Guide"));
+const [firstName, lastName] = person.name.split(" ");
 const links = ["Home", "Projects", "About", "Skills", "Contact"];
 function Logo() {
   return (
@@ -85,16 +91,7 @@ function Hero() {
         <div className="eyebrow aux">
           <i /> BEYOND EARTH <span>/</span> 01
         </div>
-        <h1 aria-label="Aymane Chokri">
-          <span>
-            <b>AYMANE</b>
-          </span>
-          <span>
-            <b>
-              CHOKRI<em>.</em>
-            </b>
-          </span>
-        </h1>
+        <Title as="h1" lines={["Aymane", "Chokri"]} />
         <div className="role">Full-Stack Developer</div>
         <div className="aux">
           <p>
@@ -129,6 +126,8 @@ function Hero() {
   );
 }
 function App() {
+  const flight = useRef({ step: 0, age: 0 });
+  const greeted = useRef(new Set<string>());
   const [still, setStill] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -140,6 +139,7 @@ function App() {
       return null;
     }
   });
+  const [sceneReady, setSceneReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const simple = failed || (preference ?? still);
   const toggle = () => {
@@ -163,7 +163,14 @@ function App() {
       setPreference(null);
     };
     media.addEventListener("change", change);
-    const destroy = animate(simple, still, () => setFailed(true));
+    setSceneReady(false);
+    const destroy = animate(
+      simple,
+      still,
+      flight.current,
+      () => setSceneReady(true),
+      () => setFailed(true),
+    );
     return () => {
       destroy();
       media.removeEventListener("change", change);
@@ -181,6 +188,11 @@ function App() {
         </p>
       )}
       {!simple && <canvas key={String(still)} id="scene" aria-hidden="true" />}
+      {sceneReady && !simple && !still && (
+        <Suspense fallback={null}>
+          <Guide flight={flight.current} greeted={greeted.current} />
+        </Suspense>
+      )}
       <main id="main">
         <Hero />
         <Projects />
@@ -191,7 +203,10 @@ function App() {
       <footer>
         <Logo />
         <span>
-          © {new Date().getFullYear()} {person.name}
+          © {new Date().getFullYear()}{" "}
+          <b>
+            {firstName} <span>{lastName}</span>
+          </b>
         </span>
         <Social />
         <a href="#profile">

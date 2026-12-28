@@ -9,13 +9,16 @@ export interface Frame {
   age: number;
   hover: boolean;
   active: boolean;
+  signal?: { x: number; y: number; strength: number };
 }
 export function mountScene(
   canvas: HTMLCanvasElement,
   clock: { step: number; age: number },
   fallback: () => void,
+  onReady: () => void,
 ) {
   const mobile = innerWidth <= 800;
+  const orbs = Array.from(document.querySelectorAll<HTMLElement>(".orb"));
   const events = new AbortController(),
     options = { signal: events.signal };
   let raf = 0,
@@ -28,6 +31,7 @@ export function mountScene(
     direct:
       Awaited<ReturnType<typeof import("./render").createRenderer>> | undefined;
 
+  let presented = false;
   let ready = false,
     waiting = false;
 
@@ -67,6 +71,10 @@ export function mountScene(
     waiting = false;
     const visible = message === "drawn";
 
+    if (visible && !presented) {
+      presented = true;
+      onReady();
+    }
     canvas.hidden = !visible;
     document.documentElement.classList.toggle("live", visible);
     wake();
@@ -93,6 +101,28 @@ export function mountScene(
       hover: cta,
       active: moved > 0 && now - moved < 2600,
     };
+    // Project the live HTML readout back into the camera frustum.
+    const message = document.querySelector<HTMLElement>(".guideMessage > div");
+    if (message) {
+      const r = message.getBoundingClientRect();
+      data.signal = {
+        x: ((r.right - 9) * 2) / w - 1,
+        y: 1 - (2 * r.bottom) / h,
+        strength: Number(getComputedStyle(message).opacity),
+      };
+    } else if (clock.step > 5 && clock.step < 12) {
+      for (const orb of orbs) {
+        const r = orb.getBoundingClientRect();
+        if (r.top > 70 && r.bottom < h) {
+          data.signal = {
+            x: ((r.left + r.width / 2) * 2) / w - 1,
+            y: 1 - ((r.top + r.height / 2) * 2) / h,
+            strength: Number(orb.dataset.power ?? 0) * 0.65,
+          };
+          break;
+        }
+      }
+    }
     // Keep at most one frame queued, even when the GPU falls behind.
     if (worker) {
       waiting = true;

@@ -1,3 +1,4 @@
+import { Title } from "./Title";
 import { useState, useRef, useEffect, type SubmitEvent } from "react";
 import {
   ArrowUpRight,
@@ -47,11 +48,7 @@ export function About() {
       </div>
       <div>
         <div className="eyebrow">03 / Personal quarters</div>
-        <h2>
-          Behind
-          <br />
-          the code<em>.</em>
-        </h2>
+        <Title lines={["Behind","the code"]} />
         <div className="bio">
           <p>
             I’m Aymane Chokri, a full-stack developer based in Safi, Morocco. I
@@ -177,11 +174,7 @@ export function Skills({ still }: { still: boolean }) {
     <section className="wrap split" id="skills" data-stop="19">
       <div>
         <div className="eyebrow">04 / Technology lab</div>
-        <h2>
-          My tech
-          <br />
-          stack<em>.</em>
-        </h2>
+        <Title lines={["My tech","stack"]} />
         <div className="groups">
           {groups.map(([title, items]) => (
             <div key={title}>
@@ -258,11 +251,7 @@ export function Contact() {
   return (
     <section className="wrap" id="contact" data-stop="24">
       <div className="eyebrow">05 / Communications</div>
-      <h2>
-        Let’s build
-        <br />
-        something great<em>.</em>
-      </h2>
+      <Title lines={["Let’s build","something great"]} />
       <p>Have a project in mind or an opportunity to share? Let’s talk.</p>
       <div className="split">
         <div>

@@ -6,6 +6,8 @@ import * as T from "three";
 import { robot, add } from "./model";
 import { universe, flareTexture } from "./universe";
 import { decks } from "./decks";
+import { companion, transmission } from "./companion";
+import { escort } from "./escort";
 import { pose } from "./flight";
 import { extend } from "@react-three/fiber";
 import { Stars } from "@react-three/drei/core/Stars.js";
@@ -50,6 +52,9 @@ export async function createRenderer(
 
   const engines = propulsion(scene, world.ship, mobile);
   const bot = robot(mobile);
+  const ac = companion(flare),
+    fly = escort(),
+    project = transmission(scene);
   bot.root.traverse((o) => {
     if (
       o instanceof T.Mesh &&
@@ -83,6 +88,7 @@ export async function createRenderer(
     createElement(
       Fragment,
       null,
+      createElement("primitive", { object: ac.body, dispose: null }),
       createElement("primitive", { object: bot.root, dispose: null }),
       createElement(Stars, {
         radius: 355,
@@ -172,7 +178,31 @@ export async function createRenderer(
     }
     x = damp(x, active ? data.x : 0, 5, dt);
     y = damp(y, active ? data.y : 0, 5, dt);
-    const { pos, opening } = pose(camera, step, age, w / h, x, y, t);
+    const { pos, opening } = pose(
+      camera,
+      step,
+      age,
+      w / h,
+      x,
+      y,
+      t,
+      w <= 800,
+      h,
+    );
+    const formation = fly(camera, step, t, dt, w <= 800);
+    ac.body.position.copy(formation.position);
+    ac.body.scale.setScalar(formation.scale);
+    ac.update(
+      t,
+      formation.bank,
+      x,
+      y,
+      mobile,
+      formation.yaw,
+      formation.pitch,
+      formation.dock,
+    );
+    project(camera, ac.body.position, data.signal, t);
     const travel = 1 - smooth(step, 2.5, 4.75);
     engines(t, travel);
     if (stars) stars.rotation.y = 0.045 * Math.sin(t * 0.09);
@@ -264,7 +294,8 @@ export async function createRenderer(
         if (
           o instanceof T.Mesh ||
           o instanceof T.Sprite ||
-          o instanceof T.Points
+          o instanceof T.Points ||
+          o instanceof T.Line
         ) {
           if (o instanceof T.InstancedMesh) o.dispose();
           o.geometry.dispose();

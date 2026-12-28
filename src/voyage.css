@@ -606,7 +606,7 @@ html:not(.simple) .plainScreen {
   gap: 8px;
   color: #f5eeee;
   font:
-    500 12px/1.4 "JetBrains Mono",
+    500 12px/1.4 Mono,
     monospace;
 }
 .visitorCount svg {

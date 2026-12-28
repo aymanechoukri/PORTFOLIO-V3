@@ -1,8 +1,9 @@
 @font-face {
-  font-family: Clash;
-  font-weight: 200 700;
+  font-family: Anybody;
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
   font-display: swap;
-  src: url("/fonts/ClashDisplay-Variable.woff2");
+  src: url("/fonts/Anybody-Latin.woff2");
 }
 @font-face {
   font-family: Satoshi;
@@ -296,7 +297,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: Clash, Arial, sans-serif;
+  font-family: Anybody, Arial, sans-serif;
 }
 h1,
 h2 {
@@ -305,16 +306,6 @@ h2 {
   line-height: 0.82;
   letter-spacing: -0.005em;
   margin-left: -0.048em;
-}
-h1 span {
-  display: block;
-  overflow: hidden;
-  padding: 0 0.1em 0.052em 0;
-  margin-bottom: -0.052em;
-}
-h1 b {
-  display: block;
-  font-weight: inherit;
 }
 em {
   font-style: normal;
@@ -779,7 +770,7 @@ footer > a {
     flex-direction: column;
     justify-content: center;
     gap: 1.2rem;
-    font: 600 10vw Clash;
+    font: 600 10vw Anybody;
   }
   dialog nav a {
     animation: appear 0.5s both;

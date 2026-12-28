@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-The first dev or production build downloads the official variable Clash Display and Satoshi WOFF2 packages from [Fontshare](https://www.fontshare.com/faq) using scripts/fonts.mjs. Allow access to api.fontshare.com on a clean build. The unmodified files and their ITF Free Font Licenses stay in the ignored public/fonts directory for this site's use. Keep them out of source control. JetBrains Mono comes from Fontsource. Once downloaded, all three fonts are served locally.
+The first dev or production build downloads the official variable Satoshi WOFF2 package from [Fontshare](https://www.fontshare.com/faq) using scripts/fonts.mjs. Allow access to api.fontshare.com on a clean build. The unmodified files and their ITF Free Font Licenses stay in the ignored public/fonts directory for this site's use. Keep them out of source control. Anybody (variable width and weight) and JetBrains Mono come from Fontsource. Once downloaded, all three fonts are served locally.
 
 Open the URL printed by Vite. Scroll in either direction to fly through the ship, or jump to any chapter from the navigation. Simple view removes the canvas and travel distances. The browser saves this choice locally. Reduced motion and WebGL failure default to the HTML experience.
 
