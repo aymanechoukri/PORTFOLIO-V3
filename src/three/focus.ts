@@ -5,6 +5,7 @@ import * as T from "three";
 export function focusPass() {
   const buffer = new T.WebGLRenderTarget(1, 1, {
     depthTexture: new T.DepthTexture(1, 1),
+    type: T.HalfFloatType,
     samples: 2,
   });
   const quad = new T.PlaneGeometry(2, 2);
@@ -31,7 +32,7 @@ uniform float focus,strength,shutter;
 varying vec2 vUv;
 void main(){
  float z=texture2D(depth,vUv).r;
- float distanceToLens=4./(40.-z*39.9);
+ float distanceToLens=60./(1200.-z*1199.95);
  float radius=strength*smoothstep(.1,1.45,abs(distanceToLens-focus));
  vec4 result=texture2D(picture,vUv);
  for(int i=0;i<8;i++){
@@ -41,6 +42,7 @@ void main(){
    result+=texture2D(picture,vUv+texel*offset);
  }
  gl_FragColor=result/9.;
+ #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`,
   });

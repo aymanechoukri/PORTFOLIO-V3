@@ -1,6 +1,20 @@
 node_modules/
 dist/
 .env*
+*.env
+.vercel/
+supabase/.temp/
+supabase/.branches/
+.npmrc
+.pgpass
+pgpass.conf
+secrets/
+secrets.json
+credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
 .qa/
 *.local
 

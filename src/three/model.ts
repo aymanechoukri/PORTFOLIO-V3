@@ -71,6 +71,8 @@ export function robot(mobile: boolean) {
     glass = metal(0x13080a, 0.13, 0.52);
   const ember = light(0xff3030),
     white = light(0xffd5c9);
+
+  const arms: T.Group[] = [];
   const steps = mobile ? 24 : 56;
   function wheel(
     group: T.Group,
@@ -174,7 +176,45 @@ export function robot(mobile: boolean) {
     [1.135, 0.2, 0.21],
     [1.15, 0, 0],
   ];
-  hull(head, shell, dome, -0.74, 0.74);
+
+  // Split crown, raised sagittal keel and inset brow gaskets.
+  hull(head, carbon, dome, -0.76, 0.76);
+  for (const side of [-1, 1]) {
+    const plated = dome.map(([h, w, d, drop]) => [
+      h + 0.016,
+      w * 1.023,
+      d * 1.028,
+      drop ?? 0,
+    ]);
+    hull(
+      head,
+      shell,
+      plated,
+      side < 0 ? -0.73 : 0.165,
+      side < 0 ? -0.165 : 0.73,
+    );
+  }
+  hull(
+    head,
+    silver,
+    dome.map(([h, w, d, drop]) => [h + 0.03, w * 1.05, d * 1.05, drop ?? 0]),
+    -0.115,
+    0.115,
+  );
+  for (let i = 0; i < 6; i++) {
+    const row = dome[2 + i];
+    box(
+      head,
+      black,
+      row[1] * 0.19,
+      0.035,
+      0.039,
+      0.006,
+      0,
+      row[0] - (row[3] ?? 0) + 0.035,
+      row[2] * 1.05,
+    );
+  }
   hull(
     head,
     silver,
@@ -316,10 +356,72 @@ export function robot(mobile: boolean) {
       0.78,
       1.06,
     );
+
+    // Overlapping cheek lames, mandibular pivots and breathing grille.
+    for (let i = 0; i < 3; i++) {
+      const cheek = box(
+        head,
+        i === 1 ? carbon : silver,
+        0.19,
+        0.48 - i * 0.048,
+        0.12,
+        0.036,
+        s * (0.35 + i * 0.147),
+        -0.627 + i * 0.084,
+        1.015 - i * 0.052,
+      );
+      cheek.rotation.set(-0.32, s * 0.45, -s * 0.54);
+      wheel(
+        head,
+        black,
+        0.051,
+        0.05,
+        s * (0.45 + i * 0.135),
+        -0.51 + i * 0.076,
+        1.094 - i * 0.052,
+        "z",
+      );
+    }
+    const brow = box(
+      head,
+      silver,
+      0.84,
+      0.087,
+      0.18,
+      0.026,
+      s * 0.484,
+      0.1,
+      1.041,
+    );
+    brow.rotation.order = "YXZ";
+    brow.rotation.set(0.09, s * 0.36, s * 0.275);
+    box(
+      head,
+      shell,
+      0.133,
+      0.45,
+      0.129,
+      0.033,
+      s * 0.103,
+      -0.384,
+      1.113,
+    ).rotation.z = s * 0.21;
+    for (let j = 0; j < 5; j++)
+      box(
+        head,
+        j === 0 ? ember : black,
+        0.127,
+        0.027,
+        0.06,
+        0.008,
+        s * 0.1,
+        -0.283 - j * 0.066,
+        1.18,
+      ).rotation.z = s * 0.15;
     const eye = add(head, new T.Group(), s * 0.445, -0.062, 1.036);
     eye.rotation.order = "YXZ";
     eye.rotation.y = s * 0.355;
-    eye.rotation.z = s * 0.21;
+    eye.rotation.z = s * 0.26;
     eyes.push(eye);
     for (const [m, w, h, z] of [
       [black, 0.735, 0.135, 0],
@@ -341,7 +443,7 @@ export function robot(mobile: boolean) {
       0,
       0.13,
     );
-    halo.scale.set(1.24, 0.53, 1);
+    halo.scale.set(1.41, 0.64, 1);
     glows.push(halo);
     for (let i = 0; i < 5; i++)
       box(
@@ -423,6 +525,91 @@ export function robot(mobile: boolean) {
         0.005,
         0.79 - i * 0.025,
       ).rotation.z = -s * 0.34;
+
+    arms.push(arm);
+    // Upper arm ram and forked elbow. The forearm folds toward the console.
+    for (const side of [-1, 1]) {
+      const x = side * 0.315;
+      wheel(arm, black, 0.166, 0.82, x, -0.93, 0, "y");
+      wheel(arm, silver, 0.092, 0.55, x, -1.44, 0, "y");
+      for (let j = 0; j < 4; j++)
+        wheel(
+          arm,
+          j === 2 ? silver : shell,
+          0.184,
+          0.049,
+          x,
+          -0.93 - j * 0.085,
+          0,
+          "y",
+        );
+    }
+    wheel(arm, shell, 0.34, 1.03, 0, -1.72, 0);
+    wheel(arm, black, 0.25, 1.05, 0, -1.72, 0);
+    wheel(arm, silver, 0.135, 1.08, 0, -1.72, 0);
+    wire(arm, carbon, 0.063, [
+      [0.21 * s, -0.51, 0.35],
+      [0.44 * s, -1.23, 0.41],
+      [0.33 * s, -1.74, 0.23],
+      [0, -1.72, 0.61],
+    ]);
+    const wrist = add(arm, new T.Group(), 0, -1.72, 0);
+    wrist.rotation.order = "YXZ";
+    wrist.rotation.set(s > 0 ? -0.82 : -0.42, -s * 0.35, 0);
+    wheel(wrist, carbon, 0.313, 1.54, 0, 0, 0.78, "z");
+    box(wrist, shell, 0.745, 0.67, 1.13, 0.19, 0, 0, 0.75);
+    box(wrist, silver, 0.48, 0.07, 0.89, 0.029, 0, 0.33, 0.75);
+    for (let i = 0; i < 3; i++)
+      wheel(
+        wrist,
+        i === 1 ? silver : black,
+        0.284,
+        0.098,
+        0,
+        0,
+        1.39 + i * 0.104,
+        "z",
+      );
+    box(wrist, carbon, 0.66, 0.32, 0.55, 0.083, 0, 0, 1.92);
+    for (let f = 0; f < 4; f++) {
+      const x = (f - 1.5) * 0.165;
+      box(wrist, shell, 0.144, 0.115, 0.42, 0.035, x, 0.13, 1.94);
+      let y = 0,
+        z = 2.18;
+      for (let j = 0; j < 3; j++) {
+        const len = (f === 3 ? 0.166 : 0.2) - j * 0.022,
+          angle = 0.28 + j * 0.63;
+        wheel(wrist, silver, 0.073, 0.14, x, y, z);
+        box(
+          wrist,
+          shell,
+          0.124,
+          0.14,
+          len,
+          0.037,
+          x,
+          y - len * 0.5 * Math.sin(angle),
+          z + len * 0.5 * Math.cos(angle),
+        ).rotation.x = angle;
+        y -= len * Math.sin(angle);
+        z += len * Math.cos(angle);
+      }
+    }
+    wheel(wrist, silver, 0.117, 0.17, -s * 0.33, 0, 1.88);
+    box(wrist, carbon, 0.18, 0.18, 0.36, 0.06, -s * 0.41, -0.09, 2).rotation.x =
+      0.54;
+    box(
+      wrist,
+      shell,
+      0.16,
+      0.16,
+      0.28,
+      0.053,
+      -s * 0.33,
+      -0.24,
+      2.21,
+    ).rotation.y = s * 0.54;
+    batch(wrist);
     batch(arm);
     for (let i = 0; i < 3; i++) {
       wire(body, black, 0.072, [
@@ -525,7 +712,44 @@ export function robot(mobile: boolean) {
     [white, 0.096, 1.24],
   ] as const)
     wheel(body, m, r, 0.06, 0, -1.86, z, "z");
+
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const x = side * (0.37 + i * 0.115);
+      wheel(
+        body,
+        i === 0 ? silver : black,
+        0.059,
+        0.7,
+        x,
+        -0.681,
+        0.414,
+        "y",
+      ).rotation.z = side * 0.38;
+      wheel(
+        body,
+        carbon,
+        0.078,
+        0.285,
+        x + side * 0.065,
+        -0.817,
+        0.414,
+        "y",
+      ).rotation.z = side * 0.38;
+      box(
+        body,
+        silver,
+        0.55,
+        0.053,
+        0.18,
+        0.021,
+        side * 0.907,
+        -1.34 - i * 0.124,
+        0.899,
+      ).rotation.z = side * 0.37;
+    }
+  }
   batch(head);
   batch(body);
-  return { root, head, eyes, glows };
+  return { root, head, eyes, glows, arms };
 }

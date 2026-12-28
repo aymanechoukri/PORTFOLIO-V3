@@ -1,10 +1,11 @@
+import cv from "./cv.json";
 export const person = {
   name: "Aymane Chokri",
   email: "aymanechokri2000@gmail.com",
   phone: "+212714063566",
   github: "https://github.com/aymanechoukri",
   linkedin: "https://www.linkedin.com/in/aymane-chokri-8750a6321/",
-  cv: "/image/Aymane_Chokri_CV (1).pdf.pdf",
+  cv: cv.path,
   form: import.meta.env.VITE_CONTACT_URL || "https://formspree.io/f/mqpqozgd",
 };
 export interface Project {

@@ -26,7 +26,7 @@ import { CV, Social } from "./Links";
 
 export function About() {
   return (
-    <section className="wrap split" id="about">
+    <section className="wrap split" id="about" data-stop="15">
       <div
         className="portrait"
         onPointerMove={(e) => {
@@ -46,7 +46,7 @@ export function About() {
         />
       </div>
       <div>
-        <div className="eyebrow">04 / About me</div>
+        <div className="eyebrow">03 / Personal quarters</div>
         <h2>
           Behind
           <br />
@@ -141,6 +141,10 @@ export function Skills({ still }: { still: boolean }) {
       }
     };
     node.onpointerdown = (e) => {
+      const selected = (e.target as Element).closest("span");
+      children.forEach((icon) =>
+        icon.classList.toggle("tapped", icon === selected),
+      );
       start = e.clientX;
       drag = true;
       node.setPointerCapture(e.pointerId);
@@ -170,9 +174,9 @@ export function Skills({ still }: { still: boolean }) {
     };
   }, [still]);
   return (
-    <section className="wrap split" id="skills">
+    <section className="wrap split" id="skills" data-stop="19">
       <div>
-        <div className="eyebrow">05 / Skills</div>
+        <div className="eyebrow">04 / Technology lab</div>
         <h2>
           My tech
           <br />
@@ -252,8 +256,8 @@ export function Contact() {
     }
   }
   return (
-    <section className="wrap" id="contact">
-      <div className="eyebrow">06 / Contact</div>
+    <section className="wrap" id="contact" data-stop="24">
+      <div className="eyebrow">05 / Communications</div>
       <h2>
         Let’s build
         <br />
@@ -262,7 +266,7 @@ export function Contact() {
       <p>Have a project in mind or an opportunity to share? Let’s talk.</p>
       <div className="split">
         <div>
-          <div data-stage="contact">
+          <div className="companion">
             <div className="fallback" />
           </div>
           <div className="email">

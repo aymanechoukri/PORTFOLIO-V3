@@ -12,7 +12,8 @@ self.onmessage = async ({
       renderer = await createRenderer(data.canvas, data.mobile, refresh);
       self.postMessage("ready");
     } else self.postMessage(renderer.draw(data) ? "drawn" : "fallback");
-  } catch {
+  } catch (error) {
+    console.error(error);
     fail();
   }
 };

@@ -1,3 +1,4 @@
+import { Visitors } from "./Visitors";
 import { createRoot } from "react-dom/client";
 import { useLayoutEffect, useState, useRef } from "react";
 import { ArrowDown, ArrowUpRight, ArrowUp, MapPin } from "lucide-react";
@@ -8,6 +9,7 @@ import { About, Skills, Contact } from "./Profile";
 import { animate } from "./motion";
 import "./style.css";
 import "./cinema.css";
+import "./voyage.css";
 
 const links = ["Home", "Projects", "About", "Skills", "Contact"];
 function Logo() {
@@ -17,7 +19,7 @@ function Logo() {
     </a>
   );
 }
-function Nav() {
+function Nav({ simple, toggle }: { simple: boolean; toggle: () => void }) {
   const menu = useRef<HTMLDialogElement>(null);
   const items = links.map((s, i) => (
     <a
@@ -34,6 +36,15 @@ function Nav() {
       <header>
         <Logo />
         <nav aria-label="Main">{items}</nav>
+        <button
+          className="mode inline-flex items-center gap-2"
+          aria-pressed={simple}
+          onClick={toggle}
+          title="Toggle cinematic flight"
+        >
+          <i />
+          {simple ? "Explore in 3D" : "Simple view"}
+        </button>
         <CV />
         <button
           className="hamb"
@@ -69,30 +80,10 @@ function Nav() {
 }
 function Hero() {
   return (
-    <section id="profile">
-      <div className="atmosphere">
-        <div className="orbitTrack">
-          <div className="orbit" />
-        </div>
-        <div className="dust">
-          {Array.from({ length: 54 }, (_, i) => (
-            <b
-              key={i}
-              style={{
-                left: ((i * 37.77) % 100) + "%",
-                top: ((i * i * 5.457) % 100) + "%",
-                opacity: (i % 6) * 0.12,
-              }}
-            />
-          ))}
-        </div>
-      </div>
-      <div data-stage="hero">
-        <div className="fallback" />
-      </div>
+    <section id="profile" data-stop="0">
       <div className="identity">
         <div className="eyebrow aux">
-          <i /> AYMANE V4 <span>/</span> PORTFOLIO
+          <i /> BEYOND EARTH <span>/</span> 01
         </div>
         <h1 aria-label="Aymane Chokri">
           <span>
@@ -118,11 +109,15 @@ function Hero() {
           </div>
         </div>
       </div>
-      <div className="readout aux">
-        <span>AC–04</span> <i /> SYSTEM ONLINE
+      <div className="shipTag aux">
+        <b />
+        AC-01 <span>/</span> ODYSSEY
       </div>
       <div className="heroFoot aux">
-        <Social />
+        <div className="visitorRow">
+          <Social />
+          <Visitors />
+        </div>
         <a href="#projects" className="scroll">
           <ArrowDown /> Scroll to explore
         </a>
@@ -137,38 +132,60 @@ function App() {
   const [still, setStill] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  const [preference, setPreference] = useState<boolean | null>(() => {
+    try {
+      const saved = localStorage.getItem("flight");
+      return still || saved === null ? null : saved === "simple";
+    } catch {
+      return null;
+    }
+  });
+  const [failed, setFailed] = useState(false);
+  const simple = failed || (preference ?? still);
+  const toggle = () => {
+    const next = !simple;
+    const anchor =
+      document.querySelector("header [aria-current]")?.getAttribute("href") ??
+      "#profile";
+    setFailed(false);
+    setPreference(next);
+    try {
+      localStorage.setItem("flight", next ? "simple" : "cinema");
+    } catch {}
+    requestAnimationFrame(() =>
+      document.querySelector(anchor)?.scrollIntoView(),
+    );
+  };
   useLayoutEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setStill(media.matches);
+    const change = () => {
+      setStill(media.matches);
+      setPreference(null);
+    };
     media.addEventListener("change", change);
-    const destroy = animate(still);
+    const destroy = animate(simple, still, () => setFailed(true));
     return () => {
       destroy();
       media.removeEventListener("change", change);
     };
-  }, [still]);
+  }, [still, simple]);
   return (
     <>
       <a href="#main" className="skip">
         Skip to content
       </a>
-      <Nav />
-      <canvas key={String(still)} id="scene" aria-hidden="true" />
-      <div className="boot">
-        <div>System initializing</div>
-        <span className="ignition" aria-hidden="true">
-          <i />
-          <i />
-        </span>
-        <button>
-          Skip intro <ArrowUpRight />
-        </button>
-      </div>
+      <Nav simple={simple} toggle={toggle} />
+      {failed && (
+        <p className="flightError" role="status">
+          3D unavailable. Showing simple view.
+        </p>
+      )}
+      {!simple && <canvas key={String(still)} id="scene" aria-hidden="true" />}
       <main id="main">
         <Hero />
         <Projects />
         <About />
-        <Skills still={still} />
+        <Skills still={simple || still} />
         <Contact />
       </main>
       <footer>

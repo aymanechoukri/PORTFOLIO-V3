@@ -1,40 +1,3 @@
-/* A single stage light carries the crimson tone across chapter boundaries. */
-#scene {
-  opacity: var(--shot, 1);
-}
-.orbitTrack {
-  position: absolute;
-  inset: 0;
-  transform-origin: 72.4% 50%;
-}
-.orbit {
-  border-color: #ff494952;
-  box-shadow: inset -1px 0 0 #ff3b3b44;
-}
-.orbit:before {
-  border-left-color: #ff3030a8;
-  border-top-color: #ff30304a;
-}
-.dust b:nth-child(3n) {
-  animation: drift 9s ease-in-out infinite alternate;
-}
-.dust b:nth-child(4n) {
-  animation: drift 12s -6s ease-in-out infinite alternate-reverse;
-}
-@keyframes drift {
-  to {
-    transform: translate3d(6px, -34px, 0);
-    opacity: 0.13;
-  }
-}
-.readout:after {
-  content: "";
-  width: 5px;
-  height: 5px;
-  background: var(--ember);
-  border-radius: 50%;
-  box-shadow: 0 0 10px var(--ember);
-}
 .wrap {
   border-top: none;
 }
@@ -214,9 +177,6 @@ form p:not(:empty) {
   }
 }
 @media (max-width: 800px) {
-  .orbitTrack {
-    transform-origin: 50% 28%;
-  }
   #contact form .btn {
     width: 100%;
   }
@@ -225,86 +185,9 @@ form p:not(:empty) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dust b,
   .spinner,
   .field .error,
   form p:not(:empty) {
     animation: none !important;
   }
-}
-
-/* Supply the first hint of the visor even while WebGL initializes. */
-.ignition {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  display: flex;
-  justify-content: space-between;
-  width: min(49vw, 80vh);
-  opacity: 0;
-  animation: ignite 3.1s ease-out both;
-}
-.ignition i {
-  width: 42%;
-  height: clamp(6px, 1.05vw, 24px);
-  background: #ffe8db;
-  border: 2px solid #ff3030;
-  border-radius: 40px;
-  rotate: 12deg;
-  box-shadow:
-    0 0 10px 3px #ff3030,
-    0 0 40px 9px #c00,
-    0 0 110px 28px #ab0d116b;
-}
-.ignition i + i {
-  rotate: -12deg;
-}
-body:has([data-stage="hero"].live) .ignition {
-  display: none;
-}
-@keyframes ignite {
-  0%,
-  13% {
-    opacity: 0;
-    scale: 1 0.05;
-  }
-  32%,
-  61% {
-    opacity: 1;
-    scale: 1 1;
-  }
-  100% {
-    opacity: 0;
-    scale: 0.35;
-  }
-}
-@media (max-width: 800px) {
-  .ignition {
-    top: 26%;
-    width: 70%;
-  }
-}
-@media (min-width: 801px) {
-  #projects > h2,
-  #projects > p,
-  #projects > .eyebrow {
-    position: relative;
-    z-index: 3;
-  }
-}
-
-#profile {
-  background: var(--bg);
-}
-.atmosphere {
-  mask-image: linear-gradient(black 75%, transparent);
-}
-.opening #profile {
-  background: black;
-}
-#projects {
-  background:
-    radial-gradient(ellipse 45vw 38vh at 74% 38vh, #300b0c, transparent),
-    var(--bg);
 }

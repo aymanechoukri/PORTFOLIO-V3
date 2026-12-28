@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 import { projects } from "./data";
 import { FiGithub } from "react-icons/fi";
@@ -15,7 +15,7 @@ function Archive() {
         .includes(search.trim().toLowerCase()),
   );
   return (
-    <div className="archive">
+    <div className="archive" id="archive" data-stop="12">
       <h3>All Projects</h3>
       <div className="filters">
         <label>
@@ -63,88 +63,93 @@ function Archive() {
   );
 }
 export function Projects() {
-  const [index, set] = useState(0);
-  useEffect(() => {
-    const nodes = [...document.querySelectorAll(".entry")];
-    const update = () => {
-      const i = nodes.findIndex(
-        (node) => node.getBoundingClientRect().bottom > innerHeight * 0.5,
-      );
-      set(i < 0 ? nodes.length - 1 : i);
-    };
-    update();
-    window.addEventListener("scroll", update);
-    return () => window.removeEventListener("scroll", update);
-  }, []);
+  const [preview, show] = useState(projects[0]);
+  const dialog = useRef<HTMLDialogElement>(null);
   return (
-    <section id="projects" className="wrap">
-      <div className="eyebrow">03 / Projects</div>
-      <h2>
-        Selected
-        <br />
-        Work<em>.</em>
-      </h2>
-      <p>A selection of projects I’ve designed and developed.</p>
+    <section
+      id="projects"
+      aria-label="Projects command center"
+      className="wrap"
+    >
       <div className="showcase">
         <div>
           {projects.map((p, i) => (
-            <article key={p.id} className="entry">
-              <img
-                className="mobileScreen"
-                src={p.screen ?? p.image}
-                alt={p.alt + " interface"}
-                loading="lazy"
-                width="1440"
-                height="900"
-              />
-              <div className="eyebrow">
-                0{i + 1} <span>/</span> {p.category}
-              </div>
-              <h3>{p.title}</h3>
-              <p>{p.description}</p>
-              <ul>
-                {p.technologies.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-              <div className="actions">
-                <a className="btn secondary" href={p.link}>
-                  <FiGithub /> GitHub
-                </a>
-                {p.demo && (
-                  <a className="btn primary" href={p.demo}>
-                    Live Demo <ArrowUpRight />
+            <article key={p.id} className="entry" data-stop={7 + i * 2}>
+              <div className="projectCopy">
+                <div className="eyebrow">02 / COMMAND CENTER</div>
+                {!i && <h2 className="sr-only">Selected work</h2>}
+                <img
+                  className="mobileScreen"
+                  src={p.screen ?? p.image}
+                  alt={p.alt + " interface"}
+                  loading="lazy"
+                  width="1440"
+                  height="900"
+                />
+                <div className="eyebrow">
+                  0{i + 1} <span>/</span> {p.category}
+                </div>
+                <h3>{p.title}</h3>
+                <p>{p.description}</p>
+                <ul>
+                  {p.technologies.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+                <div className="actions">
+                  <a className="btn secondary" href={p.link}>
+                    <FiGithub /> GitHub
                   </a>
-                )}
+                  {p.demo && (
+                    <a className="btn primary" href={p.demo}>
+                      Live Demo <ArrowUpRight />
+                    </a>
+                  )}
+                </div>
+                <a className="archiveLink" href="#archive">
+                  Search all projects <ArrowUpRight />
+                </a>
               </div>
+              <button
+                className="screenLink preview"
+                onClick={() => {
+                  show(p);
+                  dialog.current?.showModal();
+                }}
+                aria-label={"Expand view of " + p.title}
+              >
+                <img
+                  className="plainScreen"
+                  src={p.screen ?? p.image}
+                  alt=""
+                  loading="lazy"
+                />
+                <span>
+                  Expand view <ArrowUpRight />
+                </span>
+              </button>
             </article>
           ))}
         </div>
-        <div className="sticky">
-          <div
-            className="haze"
-            style={{ backgroundColor: projects[index].color }}
-          />
-          <div data-stage="work" data-index={index}>
-            <img
-              src={projects[index].screen ?? projects[index].image}
-              loading="lazy"
-              alt=""
-            />
-          </div>
-          <div className="counter">
-            0{index + 1}
-            <i
-              style={{
-                backgroundSize:
-                  ((index + 1) / projects.length) * 100 + "% 100%",
-              }}
-            />
-            0{projects.length}
-          </div>
-        </div>
       </div>
       <Archive />
+      <dialog
+        className="projectDialog"
+        data-lenis-prevent
+        ref={dialog}
+        aria-label={preview.title}
+      >
+        <button autoFocus onClick={() => dialog.current?.close()}>
+          Close preview &times;
+        </button>
+        <img
+          src={preview.screen ?? preview.image}
+          alt={preview.title + " preview"}
+        />
+        <a href={preview.link}>
+          View on GitHub <ArrowUpRight />
+        </a>
+      </dialog>
     </section>
   );
 }
