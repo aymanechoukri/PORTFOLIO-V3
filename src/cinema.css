@@ -1,0 +1,310 @@
+/* A single stage light carries the crimson tone across chapter boundaries. */
+#scene {
+  opacity: var(--shot, 1);
+}
+.orbitTrack {
+  position: absolute;
+  inset: 0;
+  transform-origin: 72.4% 50%;
+}
+.orbit {
+  border-color: #ff494952;
+  box-shadow: inset -1px 0 0 #ff3b3b44;
+}
+.orbit:before {
+  border-left-color: #ff3030a8;
+  border-top-color: #ff30304a;
+}
+.dust b:nth-child(3n) {
+  animation: drift 9s ease-in-out infinite alternate;
+}
+.dust b:nth-child(4n) {
+  animation: drift 12s -6s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(6px, -34px, 0);
+    opacity: 0.13;
+  }
+}
+.readout:after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: var(--ember);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--ember);
+}
+.wrap {
+  border-top: none;
+}
+
+#about,
+#contact {
+  background: linear-gradient(var(--bg), #141414 24%, #141414 72%, var(--bg));
+}
+#skills {
+  background: radial-gradient(ellipse 40% 58% at 73% 54%, #290909, transparent);
+}
+#contact {
+  padding-bottom: 6vw;
+}
+#contact h2 {
+  line-height: 0.91;
+  letter-spacing: -0.016em;
+}
+#about h2,
+.groups h3,
+.preview h4 {
+  letter-spacing: -0.01em;
+}
+.preview h4,
+.groups h3 {
+  font-weight: 540;
+}
+#contact form {
+  display: grid;
+  gap: clamp(14px, 1.35vw, 25px);
+  align-self: center;
+}
+.field {
+  min-width: 0;
+}
+.control {
+  position: relative;
+  background: #0b0b0b;
+  border: 1px solid #ffffff29;
+  border-radius: 10px;
+  transition:
+    border-color 0.35s,
+    background-color 0.35s;
+}
+.control:hover {
+  border-color: #ffffff48;
+}
+.control input,
+.control textarea {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 1.76em 1.24em 0.76em;
+  resize: vertical;
+  font-size: max(16px, 1.03rem);
+  line-height: 1.5;
+  caret-color: var(--ember);
+  outline: none;
+}
+.control textarea {
+  min-height: 148px;
+  max-height: 42vh;
+}
+.control label {
+  pointer-events: none;
+  position: absolute;
+  left: 1.24em;
+  top: 1.22em;
+  transition:
+    transform 0.28s,
+    color 0.28s;
+  transform-origin: left center;
+  color: #aaa9ae;
+  font-size: max(16px, 1.03rem);
+}
+.control:focus-within label,
+.control :not(:placeholder-shown):is(input, textarea) + label {
+  transform: translateY(-0.77em) scale(0.74);
+}
+.control:focus-within {
+  background: #110c0c;
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 2px #dc262621;
+}
+.control:focus-within label {
+  color: #ff7878;
+}
+.control i {
+  position: absolute;
+  inset: auto 10px -1px;
+  height: 2px;
+  background: var(--ember);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.control:focus-within i {
+  transform: scaleX(1);
+}
+.control:has([aria-invalid="true"]) {
+  border-color: #db4141;
+}
+.field .error,
+form p[data-state="error"] {
+  color: #ff8383;
+}
+.field .error {
+  margin: 0.45em 0 0 0.2em;
+  font-size: 0.93rem;
+  animation: appear 0.32s both;
+}
+form .btn {
+  justify-self: start;
+  min-width: 13em;
+}
+form button:disabled {
+  cursor: wait;
+}
+form p[role="status"] {
+  min-height: 2em;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  line-height: 1.45;
+}
+form p[data-state="sent"] {
+  color: var(--ink);
+}
+form p:not(:empty) {
+  animation: appear 0.48s both;
+}
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.btn:hover svg:last-child {
+  translate: 3px -3px;
+}
+.secondary[download]:hover svg {
+  translate: 0 3px;
+}
+.primary {
+  position: relative;
+  overflow: hidden;
+}
+.primary:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    #ffffff28,
+    transparent 70%
+  );
+  translate: -110%;
+  transition: translate 0.6s;
+  pointer-events: none;
+}
+.primary:hover:before {
+  translate: 110%;
+}
+@media (min-width: 801px) {
+  #projects h2 {
+    font-size: 6.9vw;
+  }
+  #projects > p {
+    width: 34vw;
+  }
+  #projects .entry {
+    position: relative;
+    z-index: 3;
+  }
+}
+@media (max-width: 800px) {
+  .orbitTrack {
+    transform-origin: 50% 28%;
+  }
+  #contact form .btn {
+    width: 100%;
+  }
+  #contact h2 {
+    font-size: 8.65vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dust b,
+  .spinner,
+  .field .error,
+  form p:not(:empty) {
+    animation: none !important;
+  }
+}
+
+/* Supply the first hint of the visor even while WebGL initializes. */
+.ignition {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: flex;
+  justify-content: space-between;
+  width: min(49vw, 80vh);
+  opacity: 0;
+  animation: ignite 3.1s ease-out both;
+}
+.ignition i {
+  width: 42%;
+  height: clamp(6px, 1.05vw, 24px);
+  background: #ffe8db;
+  border: 2px solid #ff3030;
+  border-radius: 40px;
+  rotate: 12deg;
+  box-shadow:
+    0 0 10px 3px #ff3030,
+    0 0 40px 9px #c00,
+    0 0 110px 28px #ab0d116b;
+}
+.ignition i + i {
+  rotate: -12deg;
+}
+body:has([data-stage="hero"].live) .ignition {
+  display: none;
+}
+@keyframes ignite {
+  0%,
+  13% {
+    opacity: 0;
+    scale: 1 0.05;
+  }
+  32%,
+  61% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.35;
+  }
+}
+@media (max-width: 800px) {
+  .ignition {
+    top: 26%;
+    width: 70%;
+  }
+}
+@media (min-width: 801px) {
+  #projects > h2,
+  #projects > p,
+  #projects > .eyebrow {
+    position: relative;
+    z-index: 3;
+  }
+}
+
+#profile {
+  background: var(--bg);
+}
+.atmosphere {
+  mask-image: linear-gradient(black 75%, transparent);
+}
+.opening #profile {
+  background: black;
+}
+#projects {
+  background:
+    radial-gradient(ellipse 45vw 38vh at 74% 38vh, #300b0c, transparent),
+    var(--bg);
+}

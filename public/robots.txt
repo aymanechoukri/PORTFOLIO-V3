@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://portfolio-v3-sand-pi.vercel.app/sitemap.xml
